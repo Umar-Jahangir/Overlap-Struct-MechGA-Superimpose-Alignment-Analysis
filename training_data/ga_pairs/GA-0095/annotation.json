@@ -1,0 +1,49 @@
+{
+  "sample_id": "GA-0095",
+  "split": "test",
+  "pair_status": "defect_planted",
+  "defect": {
+    "type": "opening_fouling",
+    "expected": true,
+    "severity": "CRITICAL",
+    "expected_finding_kind": "STEEL_IN_OPENING",
+    "target_entity_handles": [
+      "77"
+    ],
+    "coordinate_units": "mm",
+    "target": "beam through Chute opening",
+    "opening_center": [
+      31070.0,
+      6400
+    ],
+    "opening_size_mm": 1000
+  },
+  "drawing": {
+    "bay_count": 5,
+    "bay_spacing_mm": 6500,
+    "grid_x_mm": [
+      0,
+      6500,
+      13000,
+      19500,
+      26000,
+      32500
+    ],
+    "grid_y_mm": [
+      0,
+      5000
+    ],
+    "beam_width_mm": 150,
+    "equipment_length_mm": 1800,
+    "equipment_width_mm": 450,
+    "equipment_rotation_deg": 0.0,
+    "opening_size_mm": 1000,
+    "bolt_count": 8,
+    "bolt_pitch_radius_mm": 110
+  },
+  "files": {
+    "mechanical": "MECH.dxf",
+    "structural": "STR.dxf"
+  },
+  "notes": "Synthetic vector GA for algorithm development; not a construction drawing."
+}

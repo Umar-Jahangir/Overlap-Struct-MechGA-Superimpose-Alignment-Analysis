@@ -1,0 +1,45 @@
+{
+  "sample_id": "GA-0044",
+  "split": "train",
+  "pair_status": "defect_planted",
+  "defect": {
+    "type": "beam_shift",
+    "expected": true,
+    "severity": "WARNING",
+    "expected_finding_kind": "SUPPORT_ALIGNMENT",
+    "target_entity_handles": [
+      "4B"
+    ],
+    "coordinate_units": "mm",
+    "dx_mm": 120,
+    "target": "structural beam",
+    "bay": 0
+  },
+  "drawing": {
+    "bay_count": 4,
+    "bay_spacing_mm": 5500,
+    "grid_x_mm": [
+      0,
+      5500,
+      11000,
+      16500,
+      22000
+    ],
+    "grid_y_mm": [
+      0,
+      4500
+    ],
+    "beam_width_mm": 230,
+    "equipment_length_mm": 2600,
+    "equipment_width_mm": 450,
+    "equipment_rotation_deg": 0.0,
+    "opening_size_mm": 900,
+    "bolt_count": 8,
+    "bolt_pitch_radius_mm": 110
+  },
+  "files": {
+    "mechanical": "MECH.dxf",
+    "structural": "STR.dxf"
+  },
+  "notes": "Synthetic vector GA for algorithm development; not a construction drawing."
+}

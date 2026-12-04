@@ -1,0 +1,41 @@
+{
+  "sample_id": "GA-0071",
+  "split": "validation",
+  "pair_status": "clean",
+  "defect": {
+    "type": "clean",
+    "expected": false,
+    "severity": "NONE",
+    "expected_finding_kind": "NONE",
+    "target_entity_handles": [],
+    "coordinate_units": "mm"
+  },
+  "drawing": {
+    "bay_count": 5,
+    "bay_spacing_mm": 6000,
+    "grid_x_mm": [
+      0,
+      6000,
+      12000,
+      18000,
+      24000,
+      30000
+    ],
+    "grid_y_mm": [
+      0,
+      5000
+    ],
+    "beam_width_mm": 230,
+    "equipment_length_mm": 2200,
+    "equipment_width_mm": 450,
+    "equipment_rotation_deg": 0.0,
+    "opening_size_mm": 700,
+    "bolt_count": 4,
+    "bolt_pitch_radius_mm": 210
+  },
+  "files": {
+    "mechanical": "MECH.dxf",
+    "structural": "STR.dxf"
+  },
+  "notes": "Synthetic vector GA for algorithm development; not a construction drawing."
+}

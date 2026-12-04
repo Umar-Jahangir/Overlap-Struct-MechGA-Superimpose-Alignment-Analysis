@@ -1,0 +1,4 @@
+RTR pulley moved only 20 mm X (small)
+Conveyor drive moved +200 mm X
+Chute moved +400 mm Y
+Motor (bought-out) moved 1.5 m into the building

@@ -1,0 +1,3 @@
+RTR pulley moved +300 mm X (the reference defect)
+STR beam 12FE moved -150 mm X (under the pulley drum)
+Conveyor drive moved +200 mm X

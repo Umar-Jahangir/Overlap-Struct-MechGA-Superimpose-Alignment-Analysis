@@ -1,0 +1,48 @@
+{
+  "sample_id": "GA-0100",
+  "split": "test",
+  "pair_status": "defect_planted",
+  "defect": {
+    "type": "plate_offset",
+    "expected": true,
+    "severity": "WARNING",
+    "expected_finding_kind": "PLATE_POSITION",
+    "target_entity_handles": [
+      "62",
+      "63",
+      "64",
+      "65",
+      "66"
+    ],
+    "coordinate_units": "mm",
+    "dx_mm": 65,
+    "dy_mm": -40,
+    "target": "structural connection plate"
+  },
+  "drawing": {
+    "bay_count": 3,
+    "bay_spacing_mm": 5000,
+    "grid_x_mm": [
+      0,
+      5000,
+      10000,
+      15000
+    ],
+    "grid_y_mm": [
+      0,
+      4500
+    ],
+    "beam_width_mm": 200,
+    "equipment_length_mm": 2200,
+    "equipment_width_mm": 450,
+    "equipment_rotation_deg": 0.0,
+    "opening_size_mm": 900,
+    "bolt_count": 6,
+    "bolt_pitch_radius_mm": 110
+  },
+  "files": {
+    "mechanical": "MECH.dxf",
+    "structural": "STR.dxf"
+  },
+  "notes": "Synthetic vector GA for algorithm development; not a construction drawing."
+}

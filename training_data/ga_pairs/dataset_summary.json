@@ -1,0 +1,24 @@
+{
+  "pairs": 100,
+  "seed": 1042026,
+  "splits": {
+    "train": 60,
+    "validation": 20,
+    "test": 20
+  },
+  "defects": {
+    "beam_shift": 10,
+    "bolt_pattern_offset": 10,
+    "clean": 10,
+    "column_clash": 10,
+    "equipment_rotation": 10,
+    "equipment_shift": 10,
+    "missing_beam": 10,
+    "opening_fouling": 10,
+    "plate_offset": 10,
+    "support_pad_offset": 10
+  },
+  "units": "mm",
+  "format": "DXF R2018",
+  "warning": "Synthetic examples are for development and pretraining; validate on real labelled GA drawings."
+}

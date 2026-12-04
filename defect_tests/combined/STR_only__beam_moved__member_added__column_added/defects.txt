@@ -1,0 +1,3 @@
+STR beam 12FE moved -150 mm X (under the pulley drum)
+STR bracing member copied into the chute
+STR column copied onto the conveyor drive

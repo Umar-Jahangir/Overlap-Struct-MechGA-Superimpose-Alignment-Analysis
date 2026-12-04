@@ -1,0 +1,45 @@
+{
+  "sample_id": "GA-0086",
+  "split": "test",
+  "pair_status": "defect_planted",
+  "defect": {
+    "type": "column_clash",
+    "expected": true,
+    "severity": "CRITICAL",
+    "expected_finding_kind": "COLUMN_IN_EQUIPMENT",
+    "target_entity_handles": [
+      "62"
+    ],
+    "coordinate_units": "mm",
+    "target": "column inside equipment footprint",
+    "center": [
+      8250.0,
+      2000.0
+    ]
+  },
+  "drawing": {
+    "bay_count": 2,
+    "bay_spacing_mm": 5500,
+    "grid_x_mm": [
+      0,
+      5500,
+      11000
+    ],
+    "grid_y_mm": [
+      0,
+      4000
+    ],
+    "beam_width_mm": 180,
+    "equipment_length_mm": 1800,
+    "equipment_width_mm": 350,
+    "equipment_rotation_deg": 0.0,
+    "opening_size_mm": 800,
+    "bolt_count": 8,
+    "bolt_pitch_radius_mm": 175
+  },
+  "files": {
+    "mechanical": "MECH.dxf",
+    "structural": "STR.dxf"
+  },
+  "notes": "Synthetic vector GA for algorithm development; not a construction drawing."
+}

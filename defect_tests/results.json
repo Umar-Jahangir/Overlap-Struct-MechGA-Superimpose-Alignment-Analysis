@@ -1,0 +1,143 @@
+[
+  {
+    "name": "RTR pulley moved +300 mm X (the reference defect)",
+    "expect": true,
+    "detected": true,
+    "new": 3,
+    "gone": 0,
+    "evidence": [
+      "WARNING member_ends_inside: STR member stops 179 mm inside MAIN OBJECT object 1ADB5E (RTR)",
+      "WARNING edge_overlap: MAIN OBJECT object 1ADB5E (RTR) overlaps STR member by 32 mm of its 133 mm width along 2400 mm",
+      "REVIEW support_off_centre: MAIN OBJECT object 1ADB5E (RTR): a 390 mm pad overhangs the edge of STR member (197 mm off its centreline, member 133 mm) \u2014 check the support"
+    ],
+    "seconds": 1.2
+  },
+  {
+    "name": "RTR pulley moved -250 mm Y",
+    "expect": true,
+    "detected": true,
+    "new": 1,
+    "gone": 0,
+    "evidence": [
+      "WARNING support_off_centre: MAIN OBJECT object 1ADB5E (RTR) bears on STR member 100 mm off its centreline (support pad 133 mm wide on a 229 mm member) \u2014 misaligned"
+    ],
+    "seconds": 1.1
+  },
+  {
+    "name": "RTR pulley rotated 3 degrees",
+    "expect": true,
+    "detected": true,
+    "new": 3,
+    "gone": 0,
+    "evidence": [
+      "REVIEW support_off_centre: MAIN OBJECT object 1ADB5E (RTR): a 220 mm pad overhangs the edge of STR member (126 mm off its centreline, member 229 mm) \u2014 check the support",
+      "REVIEW support_off_centre: MAIN OBJECT object 1ADB5E (RTR): a 100 mm pad overhangs the edge of STR member (78 mm off its centreline, member 133 mm) \u2014 check the support",
+      "REVIEW support_off_centre: MAIN OBJECT object 1ADB5E (RTR): a 100 mm pad overhangs the edge of STR member (78 mm off its centreline, member 133 mm) \u2014 check the support"
+    ],
+    "seconds": 1.0
+  },
+  {
+    "name": "RTR pulley moved only 20 mm X (small)",
+    "expect": true,
+    "detected": true,
+    "new": 2,
+    "gone": 0,
+    "evidence": [
+      "WARNING support_off_centre: MAIN OBJECT object 1ADB5E (RTR) bears on STR member 20 mm off its centreline (support pad 390 mm wide on a 133 mm member) \u2014 misaligned",
+      "WARNING support_off_centre: MAIN OBJECT object 1ADB5E (RTR) bears on STR member 20 mm off its centreline (support pad 187 mm wide on a 133 mm member) \u2014 misaligned"
+    ],
+    "seconds": 1.0
+  },
+  {
+    "name": "Conveyor drive moved +200 mm X",
+    "expect": true,
+    "detected": true,
+    "new": 2,
+    "gone": 2,
+    "evidence": [
+      "REVIEW support_off_centre: MAIN OBJECT object 2A8B20 (A$C1db7f450): a 556 mm pad overhangs the edge of STR member (336 mm off its centreline, member 250 mm) \u2014 check the support",
+      "REVIEW support_off_centre: MAIN OBJECT object 2A8B20 (A$C1db7f450): a 556 mm pad overhangs the edge of STR member (336 mm off its centreline, member 250 mm) \u2014 check the support",
+      "WARNING member_ends_inside: STR member stops 105 mm inside MAIN OBJECT object 2A8B20 (A$C1db7f450)"
+    ],
+    "seconds": 1.0
+  },
+  {
+    "name": "Chute moved +400 mm Y",
+    "expect": true,
+    "detected": true,
+    "new": 16,
+    "gone": 0,
+    "evidence": [
+      "CRITICAL steel_in_opening: STR member runs 1470 mm through the chute opening 13B18A \u2014 nothing may pass through it",
+      "CRITICAL steel_in_opening: STR member runs 889 mm through the chute opening 13B18A \u2014 nothing may pass through it",
+      "CRITICAL steel_in_opening: STR plate lies inside the chute opening 13B18A"
+    ],
+    "seconds": 1.2
+  },
+  {
+    "name": "Motor (bought-out) moved 1.5 m into the building",
+    "expect": true,
+    "detected": true,
+    "new": 4,
+    "gone": 0,
+    "evidence": [
+      "WARNING member_ends_inside: STR member stops 269 mm inside All Bought object 22FFAC (A$Cdc69ee36)",
+      "WARNING member_ends_inside: STR member stops 126 mm inside All Bought object 22FFAC (A$Cdc69ee36)",
+      "REVIEW steel_in_footprint: a 250 mm square STR plate lies inside the outline of All Bought object 22FFAC (A$Cdc69ee36) \u2014 base plate, or a column in the way?"
+    ],
+    "seconds": 1.2
+  },
+  {
+    "name": "Motor moved 300 mm where there is no steel",
+    "expect": false,
+    "detected": false,
+    "new": 0,
+    "gone": 0,
+    "evidence": [],
+    "seconds": 1.1
+  },
+  {
+    "name": "STR beam 12FE moved -150 mm X (under the pulley drum)",
+    "expect": true,
+    "detected": true,
+    "new": 1,
+    "gone": 0,
+    "evidence": [
+      "REVIEW support_off_centre: MAIN OBJECT object 1ADB5E (RTR): a 390 mm pad overhangs the edge of STR member (150 mm off its centreline, member 133 mm) \u2014 check the support"
+    ],
+    "seconds": 1.8
+  },
+  {
+    "name": "STR beam 124F moved -400 mm X (into the pulley)",
+    "expect": true,
+    "detected": true,
+    "new": 1,
+    "gone": 0,
+    "evidence": [
+      "REVIEW support_off_centre: MAIN OBJECT object 1ADB5E (RTR): a 390 mm pad overhangs the edge of STR member (97 mm off its centreline, member 133 mm) \u2014 check the support"
+    ],
+    "seconds": 2.0
+  },
+  {
+    "name": "STR bracing member copied into the chute",
+    "expect": true,
+    "detected": true,
+    "new": 1,
+    "gone": 0,
+    "evidence": [
+      "CRITICAL steel_in_opening: STR member runs 1389 mm through the chute opening 13B18A \u2014 nothing may pass through it"
+    ],
+    "seconds": 1.7
+  },
+  {
+    "name": "STR column copied onto the conveyor drive",
+    "expect": true,
+    "detected": true,
+    "new": 1,
+    "gone": 0,
+    "evidence": [
+      "REVIEW steel_in_footprint: a 300 mm square STR plate lies inside the outline of MAIN OBJECT object 2A8B20 (A$C1db7f450) \u2014 base plate, or a column in the way?"
+    ],
+    "seconds": 1.9
+  }
+]

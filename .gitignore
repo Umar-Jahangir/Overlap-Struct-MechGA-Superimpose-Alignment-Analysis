@@ -1,0 +1,46 @@
+# Python
+__pycache__/         # any __pycache__ directory
+__pycache__          # ... and a stray file with that name
+*.py[cod]
+*.pyc
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+
+# Virtual envs
+venv/
+.venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*~
+
+# Runtime — job outputs and uploads
+jobs/*
+!jobs/.gitkeep
+
+# Big test fixtures — see tests/data/README.md for where they live
+tests/data/*
+!tests/data/README.md
+
+# Local archive of job outputs
+Archive.zip
+
+# Logs
+*.log
+logs/
+
+# Build / cache
+.cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Big test artifacts
+*.tmp
