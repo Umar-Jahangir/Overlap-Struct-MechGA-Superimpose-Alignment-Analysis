@@ -49,9 +49,12 @@ _SEVERITY_LAYER = {
 
 _MIN_RADIUS_MM = 50.0        # the "auto" floor
 _RADIUS_REL = 0.03           # × the median grid spacing
-_TEXT_REL = 0.4              # text height, × the marker radius
+_TEXT_REL = 0.18             # text height, × the marker radius (kept small so clustered MM labels stay readable)
 _ARROWHEAD_DEG = 25.0
 _MAX_ARROW_K = 1000
+_CHAR_WIDTH_REL = 0.62       # ≈ width of one TEXT character, × height
+_LABEL_PAD_REL = 0.35        # gap between label boxes, × height
+_LEADER_MIN_REL = 1.25       # draw a leader once the label is this far from the marker (× r)
 
 
 def _ensure_layer(doc, name: str, color: int):
@@ -122,6 +125,90 @@ def _ghost(msp, layer, x, y, size_mm, mm_per_unit):
         msp.add_line(pts[i], pts[(i + 1) % 4], dxfattribs={"layer": layer})
 
 
+def _label_box(tx, ty, text: str, height: float):
+    """Axis-aligned box for a left-baseline TEXT insert at ``(tx, ty)``."""
+    pad = _LABEL_PAD_REL * height
+    w = max(len(text), 1) * _CHAR_WIDTH_REL * height
+    return (tx - pad, ty - pad, tx + w + pad, ty + height + pad)
+
+
+def _boxes_overlap(a, b) -> bool:
+    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+
+def _label_candidates(x, y, r, height, text: str, index: int):
+    """Preferred TEXT inserts around marker ``(x, y)``, nearest first."""
+    w = max(len(text), 1) * _CHAR_WIDTH_REL * height
+    # Cardinal / corner slots around the marker (default was +r,+r).
+    slots = [
+        (x + r, y + r),
+        (x + r, y - r - height),
+        (x - r - w, y + r),
+        (x - r - w, y - r - height),
+        (x + r, y + 2.2 * r),
+        (x + r, y - 2.2 * r - height),
+        (x - r - w, y + 2.2 * r),
+        (x - r - w, y - 2.2 * r - height),
+        (x + 2.2 * r, y),
+        (x - 2.2 * r - w, y),
+    ]
+    # Spiral extras so dense clusters (many findings at one pad) still fan out.
+    # Seed by ``index`` so neighbours prefer different first rings.
+    for k in range(36):
+        ang = (index * 0.7 + k) * (math.pi / 5.0)
+        ring = 1.6 + 0.55 * (k // 5)
+        dist = r * ring + height * (0.4 + 0.35 * (k // 8))
+        cx = x + dist * math.cos(ang)
+        cy = y + dist * math.sin(ang) - 0.35 * height
+        # Keep text mostly to the right of the leader tip when possible.
+        slots.append((cx, cy))
+        slots.append((cx - w, cy))
+    return slots
+
+
+def _place_labels(anchors, texts, r, height):
+    """Greedy non-overlapping label inserts for each ``(x, y)`` anchor.
+
+    Returns a list of ``(tx, ty)`` aligned with ``anchors`` / ``texts``.
+    """
+    placed_boxes: list[tuple[float, float, float, float]] = []
+    positions: list[tuple[float, float]] = []
+    for i, ((x, y), text) in enumerate(zip(anchors, texts)):
+        chosen = None
+        for tx, ty in _label_candidates(x, y, r, height, text, i):
+            box = _label_box(tx, ty, text, height)
+            if any(_boxes_overlap(box, prev) for prev in placed_boxes):
+                continue
+            chosen = (tx, ty)
+            placed_boxes.append(box)
+            break
+        if chosen is None:
+            # Last resort: stack above the default slot by index.
+            tx = x + r
+            ty = y + r + (i + 1) * (height * (1.0 + _LABEL_PAD_REL) * 1.15)
+            chosen = (tx, ty)
+            placed_boxes.append(_label_box(tx, ty, text, height))
+        positions.append(chosen)
+    return positions
+
+
+def _finding_label(f, *, mm_per_unit: float, r: float) -> str:
+    """The TEXT string drawn next to one finding marker."""
+    fid = getattr(f, "id", "") or ""
+    kind = getattr(f, "kind", "") or ""
+    text = f"{fid} {kind}".strip()
+    mag = getattr(f, "magnitude_mm", None)
+    if mag is not None:
+        text += f" {float(mag):.1f}mm"
+    off = getattr(f, "offset_mm", None)
+    if off:
+        olen = math.hypot(float(off[0]), float(off[1])) / max(mm_per_unit, 1e-9)
+        k = _arrow_k(olen, r)
+        if k > 1:
+            text += f" (x{k})"
+    return text
+
+
 def draw(doc, findings, *, mm_per_unit: float = 1.0,
          marker_radius_mm="auto", median_spacing_units=None,
          draw_info: bool = False, draw_refs: bool = True) -> dict:
@@ -142,13 +229,25 @@ def draw(doc, findings, *, mm_per_unit: float = 1.0,
     r = _radius_units(marker_radius_mm, median_spacing_units, mm_per_unit)
     h = _TEXT_REL * r
 
-    drawn = 0
+    # Collect drawable findings first so labels can be deconflicted as a set.
+    items = []
     for f in findings:
         sev = getattr(f, "severity", "INFO")
         if sev in ("INFO", "REVIEW") and not draw_info:
             continue
+        loc = getattr(f, "location", None)
+        if not loc or len(loc) < 2:
+            continue
+        items.append(f)
+
+    anchors = [(float(f.location[0]), float(f.location[1])) for f in items]
+    texts = [_finding_label(f, mm_per_unit=mm_per_unit, r=r) for f in items]
+    label_xy = _place_labels(anchors, texts, r, h)
+
+    drawn = 0
+    for f, (x, y), text, (tx, ty) in zip(items, anchors, texts, label_xy):
+        sev = getattr(f, "severity", "INFO")
         layer = _SEVERITY_LAYER.get(sev, MISMATCH_INFO)
-        x, y = (float(f.location[0]), float(f.location[1]))
         kind = getattr(f, "kind", "")
         fid = getattr(f, "id", "") or ""
         fuid = getattr(f, "uid", "") or ""
@@ -171,17 +270,18 @@ def draw(doc, findings, *, mm_per_unit: float = 1.0,
                 k = _arrow_k(olen, r)
                 _arrow(msp, layer, x, y, ux, uy, olen * k, r)
 
-        # the label
-        mag = getattr(f, "magnitude_mm", None)
-        text = f"{fid} {kind}"
-        if mag is not None:
-            text += f" {float(mag):.1f}mm"
-        if off:
-            olen = math.hypot(float(off[0]), float(off[1])) / mm_per_unit
-            k = _arrow_k(olen, r)
-            if k > 1:
-                text += f" (x{k})"
-        msp.add_text(text, dxfattribs={"insert": (x + r, y + r),
+        # leader when the label was pushed away from the default corner
+        tip_x = tx + 0.15 * h
+        tip_y = ty + 0.35 * h
+        if math.hypot(tip_x - (x + r), tip_y - (y + r)) > _LEADER_MIN_REL * r:
+            # Attach near the marker rim, toward the label.
+            dx, dy = tip_x - x, tip_y - y
+            dist = math.hypot(dx, dy) or 1.0
+            ax = x + r * dx / dist
+            ay = y + r * dy / dist
+            msp.add_line((ax, ay), (tip_x, tip_y), dxfattribs={"layer": layer})
+
+        msp.add_text(text, dxfattribs={"insert": (tx, ty),
                                        "height": h, "layer": layer})
 
         # a rotation arc (PATTERN_ROTATED)

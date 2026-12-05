@@ -164,7 +164,8 @@ def detect(mech_doc, str_doc, affine=None, *, policy=None, fit_ctx=None,
            out_dir=None, prefix=None, axes=None, classifier=None,
            mech_layout=None, str_layout=None, bands: bool = True,
            max_findings=None, mech_unit=None, str_unit=None,
-           force: bool = False, inventory: bool = False) -> MismatchResult:
+           force: bool = False, inventory: bool = False,
+           offset_tolerance_mm=None) -> MismatchResult:
     """Detect every mismatch between the MECH drawing and the STR drawing.
 
     Parameters
@@ -204,6 +205,10 @@ def detect(mech_doc, str_doc, affine=None, *, policy=None, fit_ctx=None,
         build the per-family / per-prefix inventory of what the drawing
         contained.  It costs a scan of the modelspace, so it is off by
         default.
+    offset_tolerance_mm
+        when set, every offset rule's accept/warn band is rewritten to this
+        value **after** the drawing profile is applied (so a UI knob wins
+        over the profile's hard-coded 5 mm).
 
     Returns
     -------
@@ -234,6 +239,11 @@ def detect(mech_doc, str_doc, affine=None, *, policy=None, fit_ctx=None,
     # A profile (profiles/<name>.json) can override the prefixes, the size
     # ranges and the families — but only for the drawing it describes.
     pol = _apply_profile(pol, str_)
+    # Job UI override: applied after the profile so it wins over the
+    # profile's baked-in 5 mm tolerance_mm / warn_mm.
+    if offset_tolerance_mm is not None:
+        from .policy import apply_offset_tolerance
+        pol = apply_offset_tolerance(pol, float(offset_tolerance_mm))
     affine = _resolve_affine(affine, mech, str_, prefix, axes, warnings,
                               mech_unit=mech_unit, str_unit=str_unit)
 
@@ -591,10 +601,20 @@ def run(job_id: str, *, pair_dir: Path | None = None) -> None:
         except Exception:
             forced = False
 
+        offset_tol = None
+        try:
+            from jobs import load_job
+            job = load_job(str(job_id))
+            if job is not None and isinstance(getattr(job, "options", None), dict):
+                offset_tol = job.options.get("offset_tolerance_mm")
+        except Exception:                       # noqa: BLE001 — advisory only
+            offset_tol = None
+
         result = detect(mech_path, str_path, affine=transform, policy=pol,
                         fit_ctx=transform, out_dir=out_dir,
                         mech_unit=mech_unit, str_unit=str_unit,
-                        force=forced, inventory=True)
+                        force=forced, inventory=True,
+                        offset_tolerance_mm=offset_tol)
         result.source_docs = source_docs
         for w in warnings:
             result.warnings.append(w)

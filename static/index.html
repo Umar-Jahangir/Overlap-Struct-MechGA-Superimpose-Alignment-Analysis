@@ -48,7 +48,7 @@
 
       <!-- Step 9 — stage options (persisted in job.options) -->
       <details class="checks-panel" id="options-panel" style="margin-top: 0.6em;">
-        <summary>Overlay options <span class="muted">(colour mode, fit model, QA grid)</span></summary>
+        <summary>Overlay options <span class="muted">(colour mode, fit model, QA grid, offset tolerance)</span></summary>
 
         <div class="checks-group">
           <div class="checks-group-title">Colour mode</div>
@@ -89,6 +89,20 @@
               the residual of each correspondence on layers <code>QA|GRID</code> /
               <code>QA|GRID_STR</code> / <code>QA|OUTLIER</code></span></span>
           </label>
+        </div>
+
+        <div class="checks-group">
+          <div class="checks-group-title">Mismatch tolerances</div>
+          <div class="form-row" style="margin: 6px 0 0;">
+            <label>Ignore offsets up to
+              <input type="number" id="offset-tolerance-mm" name="offset_tolerance_mm"
+                     inputmode="decimal" min="0" step="0.1" value="5" size="6"
+                     style="width: 5.5em;">
+              <span class="muted">mm</span>
+              <span class="muted">— offsets at or below this value are not reported
+                (default 5; e.g. set 3 to flag anything above 3&nbsp;mm)</span>
+            </label>
+          </div>
         </div>
       </details>
 
@@ -376,22 +390,37 @@
           <svg id="findings-overlay" class="findings-overlay"></svg>
         </div>
 
+        <p class="muted" style="margin: 0.4em 0 0.6em; font-size: 0.9em;">
+          Each row is one failed check. Click a row to locate it on the preview and read
+          a fuller explanation of <b>why</b> it was flagged.
+        </p>
+
+        <div id="finding-detail" class="finding-detail hidden">
+          <div class="finding-detail-head">
+            <code id="finding-detail-id"></code>
+            <span id="finding-detail-kind" class="finding-detail-kind"></span>
+            <span id="finding-detail-sev"></span>
+          </div>
+          <div class="finding-detail-section">
+            <div class="finding-detail-label">Why this check failed</div>
+            <p id="finding-detail-why"></p>
+          </div>
+          <!-- Reserved for later: how to improve / remediation tips -->
+          <div id="finding-detail-improve" class="finding-detail-section hidden">
+            <div class="finding-detail-label">How to improve</div>
+            <p id="finding-detail-improve-body" class="muted"></p>
+          </div>
+        </div>
+
         <div class="table-scroll">
         <table id="findings-table">
           <thead>
             <tr>
               <th>ID</th>
-              <th>Kind</th>
+              <th>Check that failed</th>
               <th>Severity</th>
-              <th>X (MECH)</th>
-              <th>Y (MECH)</th>
-              <th>Offset (mm)</th>
-              <th>|local| (mm)</th>
-              <th>Tol (mm)</th>
-              <th>Ratio</th>
-              <th>MECH ref</th>
-              <th>STR ref</th>
-              <th>Message</th>
+              <th>Measured</th>
+              <th>Why it failed</th>
             </tr>
           </thead>
           <tbody id="findings-tbody"></tbody>
@@ -400,6 +429,28 @@
         <button id="findings-show-more" class="secondary hidden" style="margin-top: 0.5em;">
           Show more
         </button>
+
+        <details id="findings-tech-details" style="margin-top: 0.8em;">
+          <summary class="muted" style="cursor: pointer;">Technical columns (coordinates, refs, ratio)</summary>
+          <div class="table-scroll" style="margin-top: 0.4em;">
+          <table id="findings-tech-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>X (MECH)</th>
+                <th>Y (MECH)</th>
+                <th>Offset (mm)</th>
+                <th>|local| (mm)</th>
+                <th>Tol (mm)</th>
+                <th>Ratio</th>
+                <th>MECH ref</th>
+                <th>STR ref</th>
+              </tr>
+            </thead>
+            <tbody id="findings-tech-tbody"></tbody>
+          </table>
+          </div>
+        </details>
       </details>
     </section>
 
@@ -410,6 +461,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

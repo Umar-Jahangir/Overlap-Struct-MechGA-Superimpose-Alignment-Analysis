@@ -105,14 +105,34 @@ def _parse_lineweight(value, *, field: str = "str_lineweight") -> int | None:
     return n
 
 
+def _parse_offset_tolerance(value, *, field: str = "offset_tolerance_mm") -> float:
+    """Non-negative millimetre threshold; empty/None → the 5 mm default."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return 5.0
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            400,
+            f"{field} must be a non-negative number of millimetres; got {value!r}",
+        ) from None
+    if n < 0.0 or n != n:  # NaN
+        raise HTTPException(
+            400,
+            f"{field} must be a non-negative number of millimetres; got {value!r}",
+        )
+    return n
+
+
 def resolve_options(
     *,
     color_mode: str = "original",
     fit_model: str = "similarity",
     str_lineweight=None,
     qa_grid: bool = True,
+    offset_tolerance_mm=5.0,
 ) -> dict:
-    """Validate the four options and return the ``job.options`` shape.
+    """Validate the stage options and return the ``job.options`` shape.
 
     Raises ``HTTPException(400)`` with a message naming the offending
     field and listing what is accepted.
@@ -137,6 +157,7 @@ def resolve_options(
         "fit_model": model,
         "str_lineweight": _parse_lineweight(str_lineweight),
         "qa_grid": _parse_bool(qa_grid, True, field="qa_grid"),
+        "offset_tolerance_mm": _parse_offset_tolerance(offset_tolerance_mm),
     })
 
 
@@ -284,6 +305,7 @@ async def create_overlay(
     # bad token, and the option contract here is a 400 that names the field.
     str_lineweight: str = Form(""),
     qa_grid: str = Form("true"),
+    offset_tolerance_mm: str = Form("5"),
 ):
     """Upload 2 CAD files + options; spawn a worker; return job_id.
 
@@ -297,6 +319,7 @@ async def create_overlay(
         fit_model=fit_model,
         str_lineweight=str_lineweight,
         qa_grid=qa_grid,
+        offset_tolerance_mm=offset_tolerance_mm,
     )
 
     # Validate clean_version
@@ -384,6 +407,7 @@ async def upload_n_files(
     fit_model: str = Form("similarity"),
     str_lineweight: str = Form(""),
     qa_grid: str = Form("true"),
+    offset_tolerance_mm: str = Form("5"),
 ):
     """Upload N CAD files with per-file roles (MECH / STR / other).
 
@@ -398,7 +422,8 @@ async def upload_n_files(
       - For now, `prefix`/`axes` are job-level (shared by every pair).
         Per-pair axes can be added later by extending the form fields.
       - The stage options (`color_mode`, `fit_model`, `str_lineweight`,
-        `qa_grid`) are job-level too — every pair runs with them.
+        `qa_grid`, `offset_tolerance_mm`) are job-level too — every
+        pair runs with them.
     """
     # FastAPI form fields don't accept list[str] — split the comma-
     # separated `roles` string ourselves.
@@ -410,6 +435,7 @@ async def upload_n_files(
         fit_model=fit_model,
         str_lineweight=str_lineweight,
         qa_grid=qa_grid,
+        offset_tolerance_mm=offset_tolerance_mm,
     )
 
     # Validate counts.

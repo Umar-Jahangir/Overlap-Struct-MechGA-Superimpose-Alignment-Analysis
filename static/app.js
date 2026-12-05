@@ -67,6 +67,7 @@
     fitModel: $("fit-model"),
     strLineweight: $("str-lineweight"),
     qaGrid: $("qa-grid"),
+    offsetToleranceMm: $("offset-tolerance-mm"),
     doneSection: $("done-section"),
     transformDisplay: $("transform-display"),
     fitQualityDisplay: $("fit-quality-display"),
@@ -96,12 +97,18 @@
     findingsIncludeSystematic: $("findings-include-systematic"),
     findingsCoverage: $("findings-coverage"),
     findingsTbody: $("findings-tbody"),
+    findingsTechTbody: $("findings-tech-tbody"),
     findingsShowMore: $("findings-show-more"),
     findingsPreviewWrap: $("findings-preview-wrap"),
     findingsPreview: $("findings-preview"),
     findingsOverlay: $("findings-overlay"),
     findingsResetZoom: $("findings-reset-zoom"),
     findingsCopyCoords: $("findings-copy-coords"),
+    findingDetail: $("finding-detail"),
+    findingDetailId: $("finding-detail-id"),
+    findingDetailKind: $("finding-detail-kind"),
+    findingDetailSev: $("finding-detail-sev"),
+    findingDetailWhy: $("finding-detail-why"),
   };
 
   // ─── Analyze panel state ────────────────────────────────────────────
@@ -174,10 +181,14 @@
   function appendOptions(fd) {
     const colorMode = document.querySelector('input[name="color_mode"]:checked').value;
     const lineweight = els.strLineweight ? els.strLineweight.value.trim() : "";
+    const offsetTol = els.offsetToleranceMm
+      ? els.offsetToleranceMm.value.trim()
+      : "5";
     fd.append("color_mode", colorMode);
     fd.append("fit_model", els.fitModel ? els.fitModel.value : "similarity");
     fd.append("str_lineweight", lineweight);       // "" = as drawn
     fd.append("qa_grid", String(!(els.qaGrid && !els.qaGrid.checked)));
+    fd.append("offset_tolerance_mm", offsetTol === "" ? "5" : offsetTol);
   }
 
   // ─────────────────────────────────────────────────────────────────────
@@ -762,6 +773,8 @@
           r.status === 404 ? "no findings were produced for this job"
                            : "the findings could not be loaded";
         els.findingsTbody.innerHTML = "";
+        if (els.findingsTechTbody) els.findingsTechTbody.innerHTML = "";
+        if (els.findingDetail) els.findingDetail.classList.add("hidden");
         els.findingsCoverage.innerHTML = "";
         return;
       }
@@ -860,10 +873,130 @@
     });
   }
 
+  // Human labels + “why it failed” copy for each check kind.
+  const CHECK_LABELS = {
+    CLASH: "Clash / opening penetration",
+    CLEARANCE: "Clearance too small",
+    OFFSET: "Edge offset (MECH vs STR)",
+    WIDTH_DIFFERENCE: "Width difference",
+    BOLT_HOLE_OFFSET: "Bolt off hole centre",
+    MISSING_HOLE: "Missing hole for bolt",
+    BOLT_OFF_PLATE: "Bolt off plate",
+    PATTERN_OFFSET: "Bolt pattern translated",
+    PATTERN_ROTATED: "Bolt pattern rotated",
+    PATTERN_MISFIT: "Bolt pattern misfit",
+    EXTRA_HOLE: "Extra hole (no bolt)",
+    SUPPORT_OFF_MEMBER: "Support off member",
+    SUPPORT_POINT_OFF_MEMBER: "Support point off member",
+    OUTSIDE_OUTLINE: "Outside outline",
+    EDGE_DISTANCE: "Edge distance too small",
+    MISSING_COUNTERPART: "Missing counterpart",
+    SYSTEMATIC_OFFSET: "Systematic offset",
+  };
+
+  const CHECK_WHY_INTRO = {
+    CLASH: "A structural member or plate overlaps a mechanical opening (chute, hopper, cut-out, etc.) that nothing is allowed to pass through.",
+    CLEARANCE: "Two items are closer than the minimum clearance allowed by the policy.",
+    OFFSET: "A MECH edge that should line up with a STR plate/member is farther apart than the offset tolerance.",
+    WIDTH_DIFFERENCE: "The overlapping MECH and STR edges have different widths beyond the allowed difference.",
+    BOLT_HOLE_OFFSET: "A MECH bolt centre does not sit on its matching STR hole within the allowed tolerance.",
+    MISSING_HOLE: "A MECH bolt has no matching STR hole nearby.",
+    BOLT_OFF_PLATE: "A MECH bolt falls outside (or too close to the edge of) the STR plate it should sit on.",
+    PATTERN_OFFSET: "A whole bolt pattern is shifted relative to the STR holes.",
+    PATTERN_ROTATED: "A whole bolt pattern is rotated relative to the STR holes.",
+    PATTERN_MISFIT: "A bolt pattern both shifts and rotates relative to the STR holes.",
+    EXTRA_HOLE: "A STR hole has no matching MECH bolt nearby.",
+    SUPPORT_OFF_MEMBER: "A MECH support does not bear on a STR member within the allowed distance.",
+    SUPPORT_POINT_OFF_MEMBER: "A MECH support point does not land on a STR member within the allowed distance.",
+    OUTSIDE_OUTLINE: "A MECH footprint sticks outside the STR outline beyond the allowed amount.",
+    EDGE_DISTANCE: "A MECH footprint is closer to a STR edge than the minimum edge distance.",
+    MISSING_COUNTERPART: "An expected counterpart on the other drawing was not found.",
+    SYSTEMATIC_OFFSET: "Several nearby offsets share the same direction — a local systematic shift.",
+  };
+
+  function _checkLabel(kind) {
+    return CHECK_LABELS[kind] || String(kind || "Unknown check").replace(/_/g, " ");
+  }
+
+  function _fmtMm(v) {
+    if (v == null || Number.isNaN(Number(v))) return null;
+    return `${Number(v).toFixed(1)} mm`;
+  }
+
+  function _measuredText(f) {
+    const mag = _fmtMm(f.magnitude_mm);
+    const local = _fmtMm(f.local_magnitude_mm);
+    const tol = _fmtMm(f.tolerance_mm);
+    if (mag && tol) return `${mag} (tol ${tol})`;
+    if (mag) return mag;
+    if (local && tol) return `${local} local (tol ${tol})`;
+    if (local) return `${local} local`;
+    if (f.offset_mm) {
+      return `${_fmtF(f.offset_mm[0])}, ${_fmtF(f.offset_mm[1])} mm`;
+    }
+    return "—";
+  }
+
+  function _explainFinding(f) {
+    const kind = f.kind || "";
+    const parts = [];
+    const intro = CHECK_WHY_INTRO[kind];
+    if (intro) parts.push(intro);
+
+    const mag = f.magnitude_mm;
+    const tol = f.tolerance_mm;
+    if (mag != null && tol != null && Number(tol) > 0) {
+      const over = Number(mag) - Number(tol);
+      if (over > 0) {
+        parts.push(
+          `Measured ${_fmtMm(mag)} against a tolerance of ${_fmtMm(tol)} ` +
+          `(${_fmtMm(over)} over).`
+        );
+      } else {
+        parts.push(`Measured ${_fmtMm(mag)} (tolerance ${_fmtMm(tol)}).`);
+      }
+    } else if (mag != null) {
+      parts.push(`Measured amount: ${_fmtMm(mag)}.`);
+    }
+
+    if (f.ratio != null && Number(f.ratio) > 0) {
+      parts.push(`Severity ratio ≈ ${Number(f.ratio).toFixed(1)}× the tolerance.`);
+    }
+
+    const d = f.details || {};
+    if (d.classification) {
+      parts.push(`Classified as “${d.classification.replace(/_/g, " ")}”.`);
+    }
+    if (d.overlap_length_mm != null) {
+      parts.push(`Overlap length ≈ ${_fmtMm(d.overlap_length_mm)}.`);
+    }
+    if (d.grid_bay) {
+      parts.push(`Near grid bay ${d.grid_bay}.`);
+    }
+
+    const msg = (f.message || "").trim();
+    if (msg) {
+      // Avoid repeating the same sentence if we already paraphrased it.
+      const already = parts.join(" ").toLowerCase();
+      if (!already.includes(msg.slice(0, Math.min(40, msg.length)).toLowerCase())) {
+        parts.push(msg);
+      } else if (parts.length === 0) {
+        parts.push(msg);
+      }
+    }
+
+    if (!parts.length) {
+      return "This check reported a mismatch between the MECH and STR drawings; see the technical columns for coordinates and references.";
+    }
+    return parts.join(" ");
+  }
+
   function renderFindings() {
     const items = _visibleFindings();
     els.findingsCount.textContent = items.length;
     els.findingsTbody.innerHTML = "";
+    if (els.findingsTechTbody) els.findingsTechTbody.innerHTML = "";
+    if (els.findingDetail) els.findingDetail.classList.add("hidden");
     findingsOffset = 0;
     renderFindingsPage(0);
   }
@@ -872,28 +1005,41 @@
     const items = _visibleFindings();
     const slice = items.slice(start, start + FINDINGS_PAGE);
     const html = slice.map((f) => {
-      const loc = f.location || [0, 0];
-      const off = f.offset_mm;
-      const mech = f.mech_ref;
-      const strc = f.str_ref;
-      return `<tr data-idx="${findingsCache.indexOf(f)}" title="click to locate on the preview">
+      const idx = findingsCache.indexOf(f);
+      const why = _explainFinding(f);
+      return `<tr data-idx="${idx}" title="click to locate on the preview and see why it failed">
         <td><code>${_esc(f.id)}</code></td>
-        <td>${_esc(f.kind)}</td>
+        <td class="finding-check">${_esc(_checkLabel(f.kind))}<br><span class="muted"><code>${_esc(f.kind)}</code></span></td>
         <td><span class="severity sev-${_esc(f.severity)}">${_esc(f.severity)}</span></td>
-        <td>${_fmtF(loc[0])}</td>
-        <td>${_fmtF(loc[1])}</td>
-        <td>${off ? `${_fmtF(off[0])}, ${_fmtF(off[1])}` : "—"}</td>
-        <td>${f.local_magnitude_mm != null ? _fmtF(f.local_magnitude_mm) : "—"}</td>
-        <td>${_fmtF(f.tolerance_mm)}</td>
-        <td>${f.ratio != null ? _fmtF(f.ratio) : "—"}</td>
-        <td class="finding-ref">${mech ? `${_esc(mech.block || mech.handle || "?")}<br><span class="muted">${_esc(mech.layer || "")}</span>` : "—"}</td>
-        <td class="finding-ref">${strc ? `${_esc(strc.block || strc.handle || "?")}<br><span class="muted">${_esc(strc.layer || "")}</span>` : "—"}</td>
-        <td><div class="finding-msg">${_esc(f.message || "")}</div></td>
+        <td class="finding-measured">${_esc(_measuredText(f))}</td>
+        <td class="finding-why">${_esc(why)}</td>
       </tr>`;
     }).join("");
     els.findingsTbody.insertAdjacentHTML("beforeend", html);
 
-    // row click → the ring on the preview
+    if (els.findingsTechTbody) {
+      const tech = slice.map((f) => {
+        const loc = f.location || [0, 0];
+        const off = f.offset_mm;
+        const mech = f.mech_ref;
+        const strc = f.str_ref;
+        const idx = findingsCache.indexOf(f);
+        return `<tr data-idx="${idx}">
+          <td><code>${_esc(f.id)}</code></td>
+          <td>${_fmtF(loc[0])}</td>
+          <td>${_fmtF(loc[1])}</td>
+          <td>${off ? `${_fmtF(off[0])}, ${_fmtF(off[1])}` : "—"}</td>
+          <td>${f.local_magnitude_mm != null ? _fmtF(f.local_magnitude_mm) : "—"}</td>
+          <td>${_fmtF(f.tolerance_mm)}</td>
+          <td>${f.ratio != null ? _fmtF(f.ratio) : "—"}</td>
+          <td class="finding-ref">${mech ? `${_esc(mech.block || mech.handle || "?")}<br><span class="muted">${_esc(mech.layer || "")}</span>` : "—"}</td>
+          <td class="finding-ref">${strc ? `${_esc(strc.block || strc.handle || "?")}<br><span class="muted">${_esc(strc.layer || "")}</span>` : "—"}</td>
+        </tr>`;
+      }).join("");
+      els.findingsTechTbody.insertAdjacentHTML("beforeend", tech);
+    }
+
+    // row click → preview ring + explanation panel
     els.findingsTbody.querySelectorAll("tr[data-idx]").forEach((tr) => {
       tr.addEventListener("click", () => {
         const f = findingsCache[Number(tr.dataset.idx)];
@@ -910,7 +1056,31 @@
     }
   }
 
+  function showFindingDetail(f) {
+    if (!els.findingDetail) return;
+    els.findingDetail.classList.remove("hidden");
+    if (els.findingDetailId) els.findingDetailId.textContent = f.id || "—";
+    if (els.findingDetailKind) {
+      els.findingDetailKind.textContent = _checkLabel(f.kind);
+    }
+    if (els.findingDetailSev) {
+      els.findingDetailSev.innerHTML =
+        `<span class="severity sev-${_esc(f.severity)}">${_esc(f.severity)}</span>`;
+    }
+    if (els.findingDetailWhy) {
+      els.findingDetailWhy.textContent = _explainFinding(f);
+    }
+    // Highlight the selected row in the main table
+    els.findingsTbody.querySelectorAll("tr.is-selected").forEach((tr) => {
+      tr.classList.remove("is-selected");
+    });
+    const idx = findingsCache.indexOf(f);
+    const row = els.findingsTbody.querySelector(`tr[data-idx="${idx}"]`);
+    if (row) row.classList.add("is-selected");
+  }
+
   function focusFinding(f) {
+    showFindingDetail(f);
     if (!findingsMeta || !findingsMeta.world_to_px) return;
     const loc = f.location || [0, 0];
     const m = findingsMeta.world_to_px;

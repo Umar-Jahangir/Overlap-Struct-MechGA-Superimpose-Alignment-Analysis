@@ -56,6 +56,8 @@ __all__ = [
     "policy_hash",
     "load_policy",
     "resolve_policy_path",
+    "apply_offset_tolerance",
+    "apply_profile",
 ]
 
 #: File name looked for in ``jobs/<id>/`` and in ``<pair_root>/``.
@@ -971,6 +973,28 @@ def _profile_matches(spec: dict, prefixes: set[str], inserts: int) -> bool:
     if min_inserts is not None and inserts < int(min_inserts):
         return False
     return True
+
+
+def apply_offset_tolerance(pol: "MismatchPolicy",
+                            tolerance_mm: float | None) -> "MismatchPolicy":
+    """Set every offset rule's accept / warn band to ``tolerance_mm``.
+
+    Offsets at or below this value are ignored; above it they warn (and
+    above ``critical_mm`` they escalate).  ``None`` leaves the policy
+    unchanged.  Used so a job-level UI knob can override the hard-coded
+    5 mm default without rewriting the whole policy file.
+    """
+    if tolerance_mm is None:
+        return pol
+    tol = float(tolerance_mm)
+    if tol < 0.0:
+        raise PolicyError(f"offset_tolerance_mm must be >= 0; got {tol!r}")
+    if not pol.offset_rules:
+        return pol
+    rules = tuple(
+        replace(r, tolerance_mm=tol, warn_mm=tol) for r in pol.offset_rules
+    )
+    return pol.replace(offset_rules=rules)
 
 
 def apply_profile(pol: "MismatchPolicy", doc=None) -> "MismatchPolicy":

@@ -443,20 +443,70 @@ button:disabled {
   font-size: 0.85em;
   margin-top: 0;
 }
-#findings-table .finding-msg {
-  width: 22em;
-  max-width: 22em;
+#findings-table .finding-why {
+  min-width: 22em;
+  max-width: 36em;
   white-space: normal;
   overflow-wrap: break-word;
+  color: #334155;
+  line-height: 1.35;
 }
-#findings-table .finding-ref {
+#findings-table .finding-check {
+  white-space: normal;
+  max-width: 14em;
+  font-weight: 500;
+  color: #1e293b;
+}
+#findings-table .finding-measured {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#findings-tech-table .finding-ref {
   max-width: 12em;
   overflow-wrap: break-word;
 }
-#findings-table td:nth-child(n+4):nth-child(-n+9) {
+#findings-tech-table td:nth-child(n+2):nth-child(-n+7) {
   white-space: nowrap;
 }
-#analyze-table th, #findings-table th {
+.finding-detail {
+  margin: 0.6em 0 0.8em;
+  padding: 0.85em 1em;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.finding-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 0.75em;
+  margin-bottom: 0.55em;
+}
+.finding-detail-kind {
+  font-weight: 600;
+  color: #1e293b;
+}
+.finding-detail-section {
+  margin-top: 0.35em;
+}
+.finding-detail-label {
+  font-size: 0.75em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 0.2em;
+}
+.finding-detail-section p {
+  margin: 0;
+  color: #0f172a;
+  line-height: 1.45;
+  font-size: 0.92em;
+}
+#findings-table tbody tr.is-selected {
+  background: #e0f2fe;
+}
+#analyze-table th, #findings-table th, #findings-tech-table th {
   background: #f8fafc;
   text-align: left;
   padding: 6px 10px;
@@ -464,12 +514,12 @@ button:disabled {
   font-weight: 600;
   color: #475569;
 }
-#analyze-table td, #findings-table td {
+#analyze-table td, #findings-table td, #findings-tech-table td {
   padding: 4px 10px;
   border-bottom: 1px solid #f1f5f9;
   font-variant-numeric: tabular-nums;
 }
-#analyze-table code, #findings-table code {
+#analyze-table code, #findings-table code, #findings-tech-table code {
   background: #f1f5f9;
   padding: 1px 6px;
   border-radius: 3px;

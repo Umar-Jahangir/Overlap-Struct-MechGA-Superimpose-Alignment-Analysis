@@ -332,6 +332,8 @@ DEFAULT_OPTIONS: dict = {
     "fit_model": "similarity",
     "str_lineweight": None,
     "qa_grid": True,
+    # Offsets at or below this (mm) are ignored by the offset check.
+    "offset_tolerance_mm": 5.0,
 }
 
 # The `fit` / `overlay` keys are derived from the flat ones, never set by
