@@ -318,12 +318,24 @@ def run(env: Env) -> list[Finding]:
         out += _pairing(env, bolts, holes, mech_fam, str_fam, holes_taken)
     if env.policy.checks.extra_hole:
         out += _extra_holes(env, holes_taken)
-    out += _check_slotted_bolt_offsets(env)
+    # `_check_slotted_bolt_offsets` is intentionally not called: it compares
+    # STR Bolt-* block defs to STR Part-* slots in *local* block space, then
+    # places the marker with only the top-level INSERT point. Nested assemblies
+    # (TP-104) share one insert, so markers land in empty space with no
+    # mech_ref and a duplicated uid. Re-enable only after world-space
+    # instance transforms and a distinct finding kind are in place.
     return out
 
 
 def _check_slotted_bolt_offsets(env: Env) -> list[Finding]:
-    """Check alignment between bolt patterns and slotted holes on connection plates."""
+    """STR-only bolt-vs-slot pad check (disabled from ``run`` — see call site).
+
+    Kept for a future rewrite: it must resolve each bolt *instance* through
+    the full INSERT chain into MECH world coordinates, pair slots in world
+    space (not block-local centroids), set a distinct kind (not
+    ``PATTERN_OFFSET``), and include a stable ``str_ref`` handle/chain so
+    uids do not collide.
+    """
     str_doc = getattr(env, "str_doc", None)
     if str_doc is None or not hasattr(str_doc, "blocks"):
         return []
