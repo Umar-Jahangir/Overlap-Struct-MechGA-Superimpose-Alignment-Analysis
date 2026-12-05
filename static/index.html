@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ISGEC Overlay</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=2">
 </head>
 <body>
   <main>
@@ -330,6 +330,7 @@
       </div>
 
       <h3 style="margin-top: 1em; font-size: 1em;">Grid intersection depth</h3>
+      <div class="table-scroll">
       <table id="analyze-table">
         <thead>
           <tr>
@@ -343,6 +344,7 @@
         </thead>
         <tbody id="analyze-tbody"></tbody>
       </table>
+      </div>
 
       <details id="findings-details" open style="margin-top: 1em;">
         <summary style="cursor: pointer; font-weight: 600;">Findings
@@ -374,6 +376,7 @@
           <svg id="findings-overlay" class="findings-overlay"></svg>
         </div>
 
+        <div class="table-scroll">
         <table id="findings-table">
           <thead>
             <tr>
@@ -393,6 +396,7 @@
           </thead>
           <tbody id="findings-tbody"></tbody>
         </table>
+        </div>
         <button id="findings-show-more" class="secondary hidden" style="margin-top: 0.5em;">
           Show more
         </button>
@@ -406,6 +410,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

@@ -886,9 +886,9 @@
         <td>${f.local_magnitude_mm != null ? _fmtF(f.local_magnitude_mm) : "—"}</td>
         <td>${_fmtF(f.tolerance_mm)}</td>
         <td>${f.ratio != null ? _fmtF(f.ratio) : "—"}</td>
-        <td>${mech ? `${_esc(mech.block || mech.handle || "?")}<br><span class="muted">${_esc(mech.layer || "")}</span>` : "—"}</td>
-        <td>${strc ? `${_esc(strc.block || strc.handle || "?")}<br><span class="muted">${_esc(strc.layer || "")}</span>` : "—"}</td>
-        <td>${_esc(f.message || "")}</td>
+        <td class="finding-ref">${mech ? `${_esc(mech.block || mech.handle || "?")}<br><span class="muted">${_esc(mech.layer || "")}</span>` : "—"}</td>
+        <td class="finding-ref">${strc ? `${_esc(strc.block || strc.handle || "?")}<br><span class="muted">${_esc(strc.layer || "")}</span>` : "—"}</td>
+        <td><div class="finding-msg">${_esc(f.message || "")}</div></td>
       </tr>`;
     }).join("");
     els.findingsTbody.insertAdjacentHTML("beforeend", html);
